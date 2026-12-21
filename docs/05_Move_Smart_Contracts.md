@@ -1,12 +1,12 @@
 # 05: wot.id - Move Smart Contracts
 
-*As of 2026-10-03. The public version of the foundational document of the same name: the contracts on the IOTA ledger, what each holds, how they are called and upgraded, and their published ids. General mechanism, no implementation detail.*
+*As of 2026-12-13. The 1 November 2026 reading (the sixth upgrade) is superseded below. The offline-messages package's current version is still the one published that day. The public version of the foundational document of the same name: the contracts on the IOTA ledger, what each holds, how they are called and upgraded, and their published ids. General mechanism, no implementation detail.*
 
 ---
 
 ## Current Implementation Status
 
-wot.id's contracts run on IOTA mainnet as one package, written in Move, deployed in January 2026 and upgraded in place since. The current version went live on **2 October 2026**, the fifth upgrade signed from an offline wallet (§6). Beside it runs a separate, smaller package for offline messages, published on 25 July 2026.
+wot.id's contracts run on IOTA mainnet as one package, written in Move, deployed in January 2026 and upgraded in place since. The current version went live on **13 December 2026**, the ninth upgrade signed from an offline wallet, on-chain version 20 (§6). The sixth upgrade, on 1 November 2026, is no longer the live package. Beside it runs a separate, smaller package for offline messages, published on 25 July 2026 and upgraded once, on 1 November 2026; that smaller package's version on the chain is still 2.
 
 | Module | What it holds | State |
 |---|---|---|
@@ -14,7 +14,8 @@ wot.id's contracts run on IOTA mainnet as one package, written in Move, deployed
 | Identity profiles | one owned object per identity: encrypted details with their labels, privacy bands and timestamps, the published public keys | live |
 | Trust | the vouches, each bound to one detail at one version, with its status; a trust profile type; proposal and voting building blocks | live; proposals and votes without an app surface |
 | File vault | one owned catalogue per identity: per file its hash, encrypted file key, size, category, sealed name and type, storage pointer; share offers, accepted shares, revocations | live |
-| Recovery | guardian settings and recovery requests | live |
+| Recovery | guardian settings and recovery requests. A new set cannot approve for 12 hours. A recovery delay is at least 12 hours and at most 30 days; the app still asks for 48. The app asks for three guardians and a recovery needs two | live |
+| Account check | a passkey-shaped check published in the package. The app does not call it; the passkey in the app locks the root and does not sign | on the ledger, not used by the app |
 | Mailbox (first generation) | retired from service in July 2026; frozen on the ledger, called by nothing | retired |
 | Offline messages (separate package) | one drop box per identity where encrypted messages wait for an offline recipient | live |
 
@@ -76,13 +77,13 @@ Creating an identity is one signed transaction: it creates the profile object, n
 
 ### 3.4. Lookup Flows
 
-By DID: registry to profile. By a provider's e-mail: keyed hash to DID to profile. By address: the address the key produces to the DID — this is how a passkey or private-key sign-in finds the identity without anything to type.
+By DID: registry to profile. By a provider's e-mail: keyed hash to DID to profile. By address: the address the signing key produces to the DID. A passkey sign-in unlocks the root, and that derived key's address is what finds the identity. Typing the 24 words does the same.
 
 ### 3.5. Critical Design Points
 
 1. The registry is shared — one global object, callable by anyone who can sign a transaction.
 2. Profiles, vaults and recovery settings are owned — each user owns their own objects, and only their key changes them.
-3. Many doors, one identity — e-mail, passkey and private key all resolve to the same DID.
+3. Many ways in, one identity — an e-mail, the 24 words, and a passkey that unlocks those words, all reach the same DID. The passkey is not a second key.
 4. The sender is always the user — wot.id's signature on a transaction pays the fee and authorises nothing else.
 
 ## 4. wot_identity_registry Module (Detailed)
@@ -121,13 +122,14 @@ In the first year wot.id's gas station signed and paid transactions on users' be
 
 | On-ledger object | Id |
 |---|---|
-| wot.id contract package — current version, live since 2 October 2026 | `0x7fac024e1da20f3a2e0aee6c57e659c7ffbf77d108cc83212b0eb7a84ec86af5` |
+| wot.id contract package — current version, on-chain version 20, live since 13 December 2026. The id begins `0xa57cb70533` | the package object of that version on the IOTA mainnet explorer |
 | Identity registry — shared object, unchanged across upgrades | `0x334a70ee16409b749bf221a9d0aafdd8c829db22474e2363a0bdd43e9b45ad92` |
-| Offline-messages package — published 25 July 2026 | `0x7e0e6ec613c494f22718bfe774e5ddad19119ddda9edce34fc6940a6093f1bdf` |
+| Offline-messages package — current version, live since 1 November 2026 | `0x3286665f7e994354d5a8c73dbc82ac04398de34c7bf68945f85a5927e4758e7d` |
+| Offline-messages package — first version, published 25 July 2026; the origin of its message types | `0x7e0e6ec613c494f22718bfe774e5ddad19119ddda9edce34fc6940a6093f1bdf` |
 
-Each can be opened on the IOTA mainnet explorer, https://explorer.rebased.iota.org, where the modules are readable as deployed bytecode. The source code is not published.
+The registry and both offline-messages ids can be opened on the IOTA mainnet explorer, https://explorer.rebased.iota.org, where the modules are readable as deployed bytecode. The current contract package is the object of on-chain version 20 whose id begins as the table says. The source code is not published.
 
-**Upgrades.** The package is upgradeable under the ledger's *compatible* policy: an upgrade can add functions and change what an existing function does — including making it refuse to run — but cannot change the shape of stored objects or remove a public function. The upgrade capability is held in a wallet kept offline and used in a signed ceremony: the key is imported for the ceremony and removed again afterwards. There have been five such ceremonies — 22 July, 11 August, 22 August, 23 September and 2 October 2026 — each a public transaction on the ledger. Moving this power away from wot.id is an open design question, not a built feature.
+**Upgrades.** The package is upgradeable under the ledger's *compatible* policy: an upgrade can add functions and change what an existing function does — including making it refuse to run — but cannot change the shape of stored objects or remove a public function. The upgrade capability is held in a wallet kept offline and used in a signed ceremony: the key is imported for the ceremony and removed again afterwards. There have been nine such ceremonies — 22 July, 11 August, 22 August, 23 September, 2 October and 1 November 2026, two on 6 December 2026, and one on 13 December 2026 — each a public transaction on the ledger. The live package is the 13 December ceremony. Moving this power away from wot.id is an open design question, not a built feature.
 
 ### 6.2. Executing Functions (`moveCall` in PTB)
 
@@ -145,7 +147,7 @@ Changes to the contracts are written and unit-tested in Move, built, and tested 
 
 | Item | State | Since |
 |---|---|---|
-| Package on mainnet, upgraded in place | live, fifth upgrade | 2 October 2026 |
+| Package on mainnet, upgraded in place | live, ninth upgrade from an offline wallet, on-chain version 20 | 13 December 2026 |
 | Separate offline-messages package | live | 25 July 2026 |
 | Vouches bound to the detail's version; erasure by the subject | live | August 2026 · July 2026 |
 | File-share revocation and restoration on the ledger | live | July 2026 · August 2026 |

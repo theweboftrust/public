@@ -1,6 +1,6 @@
 # 10: Governance, Security, and Standards
 
-*As of 2026-10-03. The public version of the foundational document of the same name: governance as designed and as built, the threat model and what the architecture does and does not protect, the standards followed, and the roadmap without dates. General mechanism, no implementation detail.*
+*As of 2026-12-13. Earlier amendments: 2026-10-14 and 2026-10-15 (derivation version 2 for new identities). The public version of the foundational document of the same name: governance as designed and as built, the threat model and what the architecture does and does not protect, the standards followed, and the roadmap without dates. General mechanism, no implementation detail.*
 
 ---
 
@@ -57,7 +57,7 @@ Malicious actors on the network, on the ledger and off it; a compromised server 
 - **Your private key is created on your device and never sent.** No server route accepts it. The passkey backup on the ledger is ciphertext under a secret only your passkey can produce.
 - **wot.id cannot sign as you.** Every change to your identity, details, vouches, files or recovery settings needs your signature; wot.id's signature pays the fee and authorises nothing else.
 - **wot.id cannot read what you encrypt.** Details, messages, files and your Mailbox are encrypted on your device before they leave it. Under legal compulsion, what wot.id can hand over is ciphertext and the metadata of [02](02_System_Architecture.md) §1.1.
-- **Captured ciphertext resists a quantum computer.** Every key delivery combines X25519 with ML-KEM-768.
+- **Captured ciphertext resists a quantum computer for v2 identities.** Every key delivery combines X25519 with ML-KEM-768; identities created from 15 October 2026 (v2) derive the two halves and their own data keys independently; with v1 keys both derive from one root, so the protection is X25519's ([02](02_System_Architecture.md) §10.2).
 - **wot.id cannot restore your identity, nor take it over through recovery.** It holds no copy of your key, no guardian share and no recovery code.
 - **What you signed stays signed.** A transaction on the ledger is permanent and attributable to its signer.
 - **A vouch about you is yours to erase**, and the erasure is final.
@@ -81,7 +81,7 @@ Malicious actors on the network, on the ledger and off it; a compromised server 
 - **W3C Decentralized Identifiers** — the idea: `did:wot:0x…` names an identity object, controlled by a key. The DID document format is not served.
 - **W3C Verifiable Credentials** — the concept informs the design; a vouch is a ledger record, not a verifiable credential, and no credential format is issued.
 - **IOTA Rebased standards and practices** — Move on the base layer, programmable transaction blocks, sponsored transactions.
-- **NIST post-quantum standards** — ML-KEM-768 (FIPS 203) in every key delivery today; post-quantum signatures when the ledger supports them.
+- **NIST post-quantum standards** — ML-KEM-768 (FIPS 203) in every key delivery, independent of the classical half for identities under the v2 key derivation (from 15 October 2026); post-quantum signatures when the ledger supports them.
 
 ### 9.2. Interoperability Strategy
 
@@ -109,10 +109,11 @@ Delegation of votes, reputation in governance, treasury management, scalability 
 |---|---|---|
 | Private key generated on the device, never sent | live | from the start |
 | Hybrid X25519 + ML-KEM-768 key delivery | live | December 2025 |
-| Passkey-wrapped keys on the device | live | September 2026 |
-| Guardian recovery (two of two, 48-hour arming) | live | 19 September 2026 |
+| Passkey as the lock on the root, not a signing key | live | September 2026 |
+| Guardian recovery (three guardians, two enough; 12-hour setup cooldown; recovery delay at least 12 hours, the app still asks for 48) | live | 19 September 2026; the count since 12 December 2026 |
 | Proposal and voting building blocks | in the contracts, no app surface | — |
 | Conflict resolution | design | — |
-| Changing a guardian set in the app; moving an identity to a new key | not built | — |
+| Changing a guardian set in the app | live | 22 November 2026 |
+| Moving an identity to a new key | not built | — |
 | Checking the served app against a published build | not built | — |
 | Hiding the public structure (zero-knowledge proofs) | planned, no date | — |

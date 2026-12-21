@@ -1,6 +1,6 @@
 # 08: Frontend, UX, and Client Applications
 
-*As of 2026-10-03. The public version of the foundational document of the same name: the app in your browser — what it holds, how it protects your keys, what you meet in the first hour, and how you get back in. Screen names are given as the app shows them. General mechanism, no implementation detail.*
+*As of 2026-12-13. The public version of the foundational document of the same name: the app in your browser — what it holds, how it protects your keys, what you meet in the first hour, and how you get back in. Screen names are given as the app shows them. General mechanism, no implementation detail.*
 
 ---
 
@@ -13,7 +13,7 @@
 - **Clarity and simplicity.** Trust is shown as counts you can open, never as an unexplained number.
 - **Transparency and optional complexity.** The default view is simple; every count opens to its evidence and every record to the ledger.
 - **Privacy by design.** Nothing you record leaves the device unencrypted.
-- **Slow where it matters.** A new account cannot continue until its private key is backed up; verification is designed to happen in person; a new guardian set becomes usable only after 48 hours.
+- **Slow where it matters.** A new account cannot continue until its private key is backed up; verification is designed to happen in person; after a guardian set is written, approvals wait 12 hours, and a recovery then waits at least 12 hours more.
 
 ## 2. Frontend Architecture and Technology Stack
 
@@ -63,14 +63,14 @@ Each detail is encrypted on your device with a key derived from your private key
 
 ### 4.0. The user-level identity model, and where it is taught *(added 2026-09-01)*
 
-1. **One secret holds it all together.** Your identity, your encrypted values, your web of trust and your assets live on the public network, not on wot.id's servers. One secret in your hands both signs and encrypts.
+1. **One root holds it all together.** Your identity, your encrypted values, your web of trust and your assets live on the public network, not on wot.id's servers. The 24 words spell that root. Since 15 October 2026 the signing key and the keys that encrypt are separate derivations of it, so the root is not itself the signing key. The passkey locks the root. It does not sign.
 2. **The pair.** A private key signs; its public key lets anyone check the signature; the private half cannot be derived from the public.
-3. **The 24 words are the private key** — the same number in word spelling, not a password to a key held elsewhere. Elsewhere the words are also called a *recovery phrase*, *seed phrase* or *mnemonic*; the app calls them your private key. Your address is a fingerprint of the public key. The DID is a separate, permanent name: the id of your profile object, minted by your first signed transaction, independent of the key.
-4. **The vault.** The key persists per device in the browser's storage, wrapped under your passkey when you have one, so that opening it takes a biometric; the private key re-creates the pair on a new device.
+3. **The 24 words spell the root.** The app calls them your private key. They are not a password to a key held elsewhere. Elsewhere the words are also called a *recovery phrase*, *seed phrase* or *mnemonic*. Since 15 October 2026 a new identity's signing key is derived from the root and is not the root; identities created before that date keep the older derivation. Your address is a fingerprint of the signing key's public half. The DID is a separate, permanent name: the id of your profile object, minted by your first signed transaction, independent of the key.
+4. **The vault.** The root persists per device in the browser's storage, locked under your passkey when you have one, so that opening it takes a biometric. The passkey is that lock, not a signing key. The 24 words re-create the same root on a new device.
 5. **One identity, different doors.** Google, Apple or GitHub open a session — convenience. The private key is the master door, and one of three ways to put the key on a new device: the words, the passkey backup on the ledger, and guardian recovery. A compromised provider account yields a session, never the key.
 6. **Every write is the same move.** The server builds and co-signs for the fee, your device signs, your device broadcasts, the server confirms, the network verifies.
 7. **The trade.** No password resets, words on paper, devices as cheap copies.
-8. **Guardian recovery is the safety net beyond the words.** Two people you chose, from those who have verified you, each hold a sealed share of your private key; both shares and your 12-word recovery code are needed to rebuild it, and neither they nor wot.id can use it without you. Inside: your private key is first encrypted under a key derived from the recovery code, then split into two shares, each sealed to one guardian's keys and recorded with your signature; the set becomes usable 48 hours after you create or change it, a delay fixed in the contract. In a recovery you start a request from a new device for your DID; the ledger accepts it only from that device's new key; you read a short fingerprint of that key to each guardian in person or by phone; each approves at wot.id, and their share travels with the approval, re-sealed to your new device; with both shares your browser rebuilds the wrapped key and opens it with your recovery code. Your original 24 words are back; nothing about your identity changes on the ledger. You can cancel any request you did not start with *This wasn't me*. Limits: lose the recovery code and this path cannot help; both guardians must be reachable; it restores the same key and does not replace a stolen one; changing a guardian set is supported by the contract and not yet by the app.
+8. **Guardian recovery is the safety net beyond the words.** You choose three guardians from your contacts. A contact who has not published an encryption key cannot be chosen. The configuration is written when each of the three has accepted. Two of the three, together with a 12-word recovery code only you hold, can rebuild the root. The shares are sealed to the guardians; neither they nor wot.id can open them without you and the code. Two clocks are enforced by the published contract. After the set is written, guardians cannot approve a recovery for 12 hours. After enough of them have approved, the recovery waits a further delay before it can finish. That delay is at least 12 hours and at most 30 days; the app still asks for 48 hours. In a recovery you start a request from a new device for your DID; the ledger accepts it only from that device's new key; you read a short fingerprint of that key to each guardian in person or by phone; each approval carries that guardian's share, re-sealed to your new device; with two shares your browser rebuilds the wrapped root and opens it with your recovery code. Your original 24 words are back; nothing about your identity changes on the ledger. You can cancel a request you did not start with *This wasn't me*. Limits: lose the recovery code and this path cannot help; two of the three guardians must be reachable; it restores the same root and does not replace a stolen one. Changing the guardian set is in the app: the previous code stops working, a recovery in progress is ended, and the 12-hour wait starts again.
 
 The app teaches this model on its How-to and About pages.
 
@@ -98,7 +98,7 @@ Two doors create an identity; both lead to the same kind of object on the ledger
 
 **Talk.** Start a conversation by code or DID, or a group from the people who have verified you; messages wait on the ledger for an offline recipient; your history follows you through the Mailbox, cloud by default, or a file you keep yourself ([06](06_P2P_Communication.md)).
 
-**Recovery.** *Me → Recovery → Set up guardian recovery*: pick two guardians from the people who have verified you, write down the 12-word recovery code the app shows once, confirm it, sign. Usable 48 hours later (§4.0, item 8).
+**Recovery.** *Me → Recovery → Set up guardian recovery*: pick three guardians, write down the 12-word recovery code the app shows once, confirm it, sign. The set is written when each of the three has accepted. Approvals become possible 12 hours after that, and a recovery then waits the further delay of §4.0, item 8.
 
 **Getting back in.**
 
@@ -126,6 +126,6 @@ Personalisation of trust insights, incentives for building the web of trust, and
 | Identity details, circles, Agents, Linked Accounts | live | circles since July 2026; Agents and Linked Accounts since August 2026 |
 | Trust: in-person verification, records, erasure | live | erasure since July 2026 |
 | Talk with groups; Encrypted Files with sharing | live | groups since August 2026; sharing since July 2026 |
-| Recovery section: guardian setup, cancel a request | live | 19 September 2026 |
-| Changing a guardian set in the app | not built | — |
+| Recovery section: three guardians, two of them enough; cancel a request | live | the section since 19 September 2026; the count since 12 December 2026 |
+| Changing a guardian set in the app | live | 22 November 2026 |
 | Offline mode, push notifications | not built | — |

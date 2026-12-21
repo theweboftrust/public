@@ -1,6 +1,6 @@
 # 11: Onboarding and Adoption
 
-*As of 2026-10-03. The public version of the foundational document of the same name: what wot.id is and is not yet, how a newcomer starts, how abuse is kept in check, where it stands on the adoption curve, and what it learns from adjacent systems. General mechanism, no implementation detail.*
+*As of 2026-12-13. Earlier amendments: 2026-10-14 and 2026-10-15 (derivation version 2 for new identities). The public version of the foundational document of the same name: what wot.id is and is not yet, how a newcomer starts, how abuse is kept in check, where it stands on the adoption curve, and what it learns from adjacent systems. General mechanism, no implementation detail.*
 
 ---
 
@@ -14,10 +14,10 @@ A working self-sovereign identity and trust system on IOTA mainnet. What ships t
 - **Three doors to it** — a passkey, a provider (Google, Apple, GitHub), or the 24 words themselves — and two ways to create it: with a passkey alone, or after a provider sign-in.
 - **Encrypted details on the ledger**, one value at a time, with three privacy bands; your name and account type readable by the people you admit, everything else by you alone until you show it.
 - **Vouches on the ledger**, given face to face, per detail, bound to the detail's version, counted and open to inspection; measuring trust is the long-term aim.
-- **Hybrid post-quantum encryption** of everything you store and send; classical signatures until the ledger supports post-quantum ones.
+- **Hybrid encryption** (X25519 + ML-KEM-768) of everything you store and send — for identities created from 15 October 2026 (v2) the post-quantum half is independent of the classical one; classical signatures until the ledger supports post-quantum ones.
 - **Talk** — encrypted conversations and groups, live and offline, with history that follows you.
 - **Encrypted Files** — a catalogue on the ledger, encrypted bytes in the wot.id cloud, sharing by consent.
-- **Guardian recovery** — two people you chose plus your recovery code bring your 24 words back.
+- **Guardian recovery** — three guardians, of whom two suffice, plus your recovery code, bring your 24 words back. Approvals wait 12 hours after the set is written, and the recovery then waits at least 12 hours more.
 - **Network fees paid by wot.id for basic use.**
 - **The same identity for machines.** An AI agent, a bot, a device or an organisation gets the same kind of identity, declares its kind as a detail, and can hold details, be vouched for and vouch, talk, and share files. Everything an agent signs is attributable to its identity and cannot be denied later. There is no SDK and no documented API for agents: the web app is the interface.
 
@@ -83,7 +83,7 @@ The first hour, in the order you meet it ([08](08_Frontend_And_User_Experience.m
 4. **Add your details** under *Identity & Personal Info* — as much or as little as you like; nothing is required.
 5. **Get verified** on *Trust*, face to face: show a code, let someone who knows you scan it and confirm what they have checked; vouch for them in turn. The vouch appears on both sides with its link to the ledger.
 6. **Place people in circles** under *People & Groups*, knowing that admission hands them your name and account type and cannot be withdrawn.
-7. **Talk, store a file, set up guardians** — the guardian set becomes usable 48 hours later, so set it up early.
+7. **Talk, store a file, set up guardians** — the set is written when all three have accepted, and approvals wait 12 hours after that. A recovery then waits at least 12 hours more; the app still asks for 48. Set it up early.
 
 Steps 1 to 4 take minutes; steps 5 to 7 need a second person and a little more time.
 

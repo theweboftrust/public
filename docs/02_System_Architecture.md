@@ -1,6 +1,6 @@
 # 02: wot.id - System Architecture
 
-*As of 2026-10-03. The public version of the foundational document of the same name: the parts of the system, what each holds and sees, how one change reaches the ledger, the security architecture, and the current status. General mechanism, no implementation detail.*
+*As of 2026-12-13. Earlier amendments: 2026-10-14 and 2026-10-15 (derivation version 2 for new identities) and 2026-11-14 (the sixth upgrade from an offline wallet, since superseded by the ninth). The public version of the foundational document of the same name: the parts of the system, what each holds and sees, how one change reaches the ledger, the security architecture, and the current status. General mechanism, no implementation detail.*
 
 ---
 
@@ -40,7 +40,7 @@ The pattern: **content is encrypted everywhere; structure is public on the ledge
 | Vouch for someone's detail | Whoever vouches signs — the voucher is taken from the signature |
 | Erase a vouch about you | You, by signing |
 | Read a message to you, open a file shared with you | You — your key opens it |
-| Get back into your identity without your device | You: your private key, your passkey backup, or two guardians you chose plus your recovery code |
+| Get back into your identity without your device | You: your 24 words, a passkey that locks that root, or two of three guardians you chose plus your recovery code |
 | Stop you from publishing what you signed | Nobody on the ledger. wot.id could stop preparing or paying for your transactions; you could still submit them yourself, paying your own fee. |
 | Change the contracts | **wot.id**, by an upgrade signed with a key held in an offline wallet ([05](05_Move_Smart_Contracts.md) §6) |
 
@@ -156,16 +156,16 @@ Several independent controls hold at once: keys that exist only on your devices;
 
 | Job | Primitive |
 |---|---|
-| Your private key | 24 words (BIP-39, 256 bits) — the words decode directly to the key |
+| Your root | 24 words spelling 32 bytes. Since 15 October 2026 the signing key, the exchange key, the ML-KEM seed and the data secret are separate derivations of that root. Identities created before that date keep the older derivation, in which the root itself is the exchange key |
 | Signing transactions and messages | Ed25519; your address is a hash of its public half |
 | Delivering a key to someone — you on a new device, a peer, a guardian, a file recipient | Hybrid key encapsulation: X25519 and ML-KEM-768 (NIST FIPS 203); both secrets feed one derived key, so breaking one of the two is not enough |
 | Encrypting values, messages and files | ChaCha20-Poly1305, with a separate derived key per field and a fresh random key per message and per file |
 | File integrity | SHA-256 of the original, recorded on the ledger |
-| Passkey wraps — the backup on the ledger, the keys at rest on the device | a secret produced by the passkey, AES-256-GCM |
+| Passkey lock — the root on the ledger, and the keys at rest on the device | a secret the passkey produces, AES-256-GCM. The passkey does not sign |
 
-All keys derive from the one private key: the same 24 words give the same keys on any device, and nothing else needs backing up.
+All of those keys are derived from the root: the same 24 words give the same keys on any device, and nothing else needs backing up. The passkey is a lock on that root, not a signing key.
 
-**The quantum note.** A future quantum computer threatens two things differently. Captured ciphertext is protected: every key delivery includes ML-KEM, so data recorded today cannot be opened later by breaking the classical half. Signatures are not yet: the ledger verifies only classical schemes, so its signatures are Ed25519 until it supports a post-quantum one. The design is crypto-agile: every encrypted record carries a version and a scheme number.
+**The quantum note.** A future quantum computer threatens two things differently. Captured ciphertext is protected only once the two halves of the key delivery are independent. Identities created from 15 October 2026 use the v2 key derivation: each key is its own HKDF output of the 24-word root, including the secret the identity's own data keys derive from, so breaking the classical half reaches neither the ML-KEM half nor the stored values — captured ciphertext of a v2 identity resists a future quantum computer. Identities created before (v1) keep their keys: there the X25519 private key is the root itself and the ML-KEM seed derives from it, so breaking the classical half reaches the ML-KEM half too (finding of 2026-10-14), and the protection is X25519's. Signatures are not yet: the ledger verifies only classical schemes, so its signatures are Ed25519 until it supports a post-quantum one. The design is crypto-agile: every encrypted record carries a version and a scheme number.
 
 ### 10.3. Authentication System
 
@@ -173,7 +173,7 @@ Three doors open a session, and each proves the same thing — that the device h
 
 | Door | What happens | What the server learns |
 |---|---|---|
-| **Passkey** | One biometric opens the keys stored on this device, and they sign a fresh challenge. | A signature from your identity's key, checked against the public key your identity published on the ledger. Nothing about the passkey itself. |
+| **Passkey** | One biometric unlocks the root stored for this device. The signing key derived from that root signs a fresh challenge. The passkey itself does not sign. | A signature from your identity's key, checked against the public key your identity published on the ledger. Nothing about the passkey itself. |
 | **Google, Apple or GitHub** | The provider confirms your e-mail; wot.id opens a session for the identity linked to it. On a device that has no keys yet, the app then asks for your passkey backup or your 24 words. | That you signed in with this provider. Never your key. |
 | **Private key** | You type the 24 words; the app derives the keys, finds your identity from the address they produce, and signs the challenge. | The same signature as with a passkey. The words themselves never leave the device. |
 
@@ -207,7 +207,7 @@ The server's security switches and keys are configuration, not public. One fact 
 | the app you are served were malicious | — | A compromised deployment could read your keys while you use it. The source is not published, so you cannot compare the code you are served with a published build. This is the largest trust you place in wot.id; nothing is built yet that removes it. |
 | your device were compromised | Your other devices and the ledger are untouched. | Malware on a device you are using can act as you while it is there. Without a passkey, the keys at rest in the browser's storage are protected from nobody who can read that storage. |
 | someone obtained your 24 words | — | They can act as you, and there is no way today to move an identity to a new key. Guardian recovery restores the same key; it does not replace a stolen one. |
-| a quantum computer existed | Everything encrypted is protected by the ML-KEM half of every key delivery. | Ledger signatures are classical until the ledger supports post-quantum ones. |
+| a quantum computer existed | For a v2 identity (created from 15 October 2026), everything it encrypted stays protected: the ML-KEM half of every key delivery and the identity's own data keys are independent of X25519. A v1 identity stands on X25519 alone, both halves deriving from one root. | Ledger signatures are classical until the ledger supports post-quantum ones. |
 | a group of identities vouched for one another | The counts open to named identities; you can see whether you know any of them. | The counts do not weigh who the vouchers are; a ring can produce any count. |
 
 ### 10.10. Integration with wot.id Architecture
@@ -230,7 +230,7 @@ The whole chain runs in production: sign in by any of the three doors, create an
 
 ### 11.2. IOTA Mainnet Deployment
 
-The contracts run on IOTA mainnet as one package, upgraded for the fifth time on 2 October 2026, plus a separate package for offline messages ([05](05_Move_Smart_Contracts.md) §6.1). The server talks to mainnet through a public node endpoint.
+The contracts run on IOTA mainnet as one package, upgraded for the ninth time from an offline wallet on 13 December 2026, on-chain version 20, plus a separate package for offline messages whose current version was published on 1 November 2026 ([05](05_Move_Smart_Contracts.md) §6.1). The server talks to mainnet through a public node endpoint.
 
 ### 11.3. Operational Status
 
@@ -245,8 +245,8 @@ One server, no database, no wallet extension, no balance needed to start; keys a
 | Browser signs and broadcasts every transaction; wot.id pays the fee | live | 15 September 2026 |
 | Identity as a ledger object named by its own id | live | June 2026 |
 | Hybrid X25519 + ML-KEM-768 key delivery | live | December 2025 |
-| Both halves of the hybrid key pair derived from the 24 words | live | May 2026 |
-| Passkey-wrapped keys on the device | live | September 2026 |
+| Signing key, exchange key, ML-KEM seed and data secret as separate derivations of the 24-word root | live for identities created from 15 October 2026 | 15 October 2026 |
+| Passkey as the lock on the root, not a signing key | live | September 2026 |
 | Sealed file names and types on the ledger | live | September 2026 |
 | Content security policy and security headers on the served app | live | September 2026 |
 | Commitments instead of readable links; zero-knowledge proofs | planned, no date | — |

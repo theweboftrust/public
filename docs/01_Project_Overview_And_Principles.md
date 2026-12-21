@@ -1,6 +1,6 @@
 # 01: wot.id - Project Overview and Principles
 
-*As of 2026-10-03. The public version of the foundational document of the same name: what wot.id is, the aim it works towards, the principles it is built on and how far each holds in the running system today, why the ledger is IOTA, and the status. It explains the mechanism in general; the implementation detail stays in the internal document.*
+*As of 2026-12-13. These pages do not carry a product version name. Earlier amendments: 2026-10-14 (one table label) and 2026-11-14 (the contract package's version, since superseded). The public version of the foundational document of the same name: what wot.id is, the aim it works towards, the principles it is built on and how far each holds in the running system today, why the ledger is IOTA, and the status. It explains the mechanism in general; the implementation detail stays in the internal document.*
 
 ---
 
@@ -45,7 +45,7 @@ wot.id follows the idea of the W3C Decentralized Identifiers standard: an identi
 
 Your **primary identifier** is the DID. It is minted when your identity is created, it does not change when you sign in on another device or recover through guardians, and everything — details, vouches, files, guardians — accumulates on it.
 
-**Secondary identifiers** are doors, not the identity. An e-mail address confirmed by Google, Apple or GitHub is recorded on the ledger only as an unreadable, keyed hash that maps to your DID, so that a later sign-in with the same provider finds the same identity. A passkey and your private key are the other two doors ([02](02_System_Architecture.md) §10.3). If a provider closed your account, the identity would stay and the other doors would still open it.
+**Secondary identifiers** are doors, not the identity. An e-mail address confirmed by Google, Apple or GitHub is recorded on the ledger only as an unreadable, keyed hash that maps to your DID, so that a later sign-in with the same provider finds the same identity. The 24 words, and a passkey that locks those words and does not itself sign, are the other two ways in ([02](02_System_Architecture.md) §10.3). If a provider closed your account, the identity would stay and the other doors would still open it.
 
 ### 1.4. Data Architecture: 100% On-Chain VALUES
 
@@ -131,14 +131,14 @@ wot.id is designed as one instance of a digital trust ecosystem in the sense of 
 | Sign-in with your private key (the 24 words) | live | June 2026 |
 | Sign-in with a passkey | live | 25 September 2026 |
 | Creating an identity with a passkey alone, without a provider account | live | 30 September 2026 |
-| Encrypted personal details, hybrid post-quantum key delivery | live | December 2025 |
+| Encrypted personal details, hybrid X25519 + ML-KEM-768 key delivery | live | December 2025 |
 | Circles — choosing whom you admit | live | July 2026 |
 | In-person verification — vouches on the ledger | live | November 2025 |
 | Talk — encrypted messages, offline delivery, groups | live | groups since August 2026 |
 | Encrypted Files — wot.id cloud by default, device copy, sharing | live | July 2026 |
 | Network fees paid by wot.id for basic use | live | 15 September 2026 |
-| Guardian recovery | live | 19 September 2026 |
-| Contract package, current version | live | 2 October 2026 |
+| Guardian recovery — three guardians, two of them enough; approvals wait 12 hours after the set is written; the recovery then waits at least 12 hours, and the app still asks for 48 | live | 19 September 2026; the count since 12 December 2026 |
+| Contract package, current version, the ninth upgrade from an offline wallet | live | 13 December 2026 |
 | Zero-knowledge proofs | planned, no date | — |
 | Collective decisions (proposals, votes) | contract building blocks only, no app | — |
 | Bounded delegation for agents | not built | — |

@@ -1,6 +1,6 @@
 # 03: wot.id - IOTA Node and Network Setup
 
-*As of 2026-10-03. The public version of the foundational document of the same name: how wot.id reaches the IOTA network, what it runs and what it deliberately does not run, how a transaction is executed, how the gas wallet works, and the state of the deployment. General mechanism, no implementation detail.*
+*As of 2026-10-03, amended 2026-11-24 (§5.3's sentence on the transactions the server executes itself). The public version of the foundational document of the same name: how wot.id reaches the IOTA network, what it runs and what it deliberately does not run, how a transaction is executed, how the gas wallet works, and the state of the deployment. General mechanism, no implementation detail.*
 
 ---
 
@@ -54,7 +54,7 @@ Anyone can check the network's current height and read any object or transaction
 
 ### 5.3. Transaction Execution — Mixed JSON-RPC + CLI
 
-Four steps, the same for every change you make in the app ([01](01_Project_Overview_And_Principles.md) §4.2): the server builds the transaction with you as the sender and signs as payer; your device signs as sender; your browser broadcasts it to a node; the server reads the result from the ledger by the transaction's digest. The server executes a few transactions itself — the housekeeping of its gas pool, and a small set of older server-signed write paths that wot.id records internally as a gap to close.
+Four steps, the same for every change you make in the app ([01](01_Project_Overview_And_Principles.md) §4.2): the server builds the transaction with you as the sender and signs as payer; your device signs as sender; your browser broadcasts it to a node; the server reads the result from the ledger by the transaction's digest. The server executes a few transactions itself — the housekeeping of its gas pool; the last of the older server-signed write paths, which wot.id recorded internally as a gap to close, were removed on 2026-11-24.
 
 ### 5.4. IOTA CLI Wallet Management
 

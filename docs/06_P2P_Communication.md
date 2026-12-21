@@ -1,6 +1,6 @@
 # 06: wot.id - Secure Peer-to-Peer (P2P) Communication
 
-*As of 2026-10-03. The public version of the foundational document of the same name: Talk — how messages travel live and offline, how they are encrypted and signed, how history follows you to another device, and where the limits are. General mechanism, no implementation detail.*
+*As of 2026-10-03, amended 2026-10-14 (§8's quantum sentence — finding MC-13) and 2026-10-15 (the same sentence: v2 the default for new identities). The public version of the foundational document of the same name: Talk — how messages travel live and offline, how they are encrypted and signed, how history follows you to another device, and where the limits are. General mechanism, no implementation detail.*
 
 ---
 
@@ -113,4 +113,4 @@ The content of an offline message is ciphertext, but its envelope is not: the se
 
 ## 8. Post-Quantum Cryptography (PQC) Strategy
 
-Message content is encrypted with the hybrid X25519 + ML-KEM-768 key delivery and ChaCha20-Poly1305, with a fresh key per message, so captured ciphertext resists a future quantum computer. Signatures on envelopes and on the ledger are classical Ed25519, because the ledger verifies only classical schemes; post-quantum signatures wait on the ledger supporting them. There is no forward secrecy: whoever obtains your private key can open every message encrypted to it that they have captured, including offline messages that are still on the ledger ([02](02_System_Architecture.md) §10.9).
+Message content is encrypted with the hybrid X25519 + ML-KEM-768 key delivery and ChaCha20-Poly1305, with a fresh key per message, so captured ciphertext resists a future quantum computer for identities under the v2 key derivation (created from 15 October 2026); with v1 keys both halves derive from one root and the protection is X25519's ([02](02_System_Architecture.md) §10.2). Signatures on envelopes and on the ledger are classical Ed25519, because the ledger verifies only classical schemes; post-quantum signatures wait on the ledger supporting them. There is no forward secrecy: whoever obtains your private key can open every message encrypted to it that they have captured, including offline messages that are still on the ledger ([02](02_System_Architecture.md) §10.9).

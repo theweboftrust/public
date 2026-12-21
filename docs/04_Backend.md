@@ -1,6 +1,6 @@
 # 04: wot.id - Backend API
 
-*As of 2026-10-03. The public version of the foundational document of the same name: what wot.id's server does, what it holds and sees, what it never holds, how a sign-in is proven, and how it is run. General mechanism, no implementation detail.*
+*As of 2026-12-13. The public version of the foundational document of the same name: what wot.id's server does, what it holds and sees, what it never holds, how a sign-in is proven, and how it is run. General mechanism, no implementation detail.*
 
 ---
 
@@ -64,7 +64,7 @@ The server's routes fall into families: sign-in and sessions; identity creation 
 
 ### 2.3. DID Ownership Verification (Option C)
 
-A sign-in with a passkey or with the private key is a challenge-response proof. The server issues a random one-time challenge; your device signs it with your identity's key; the server checks the signature and, decisively, that the public key is the one your identity published on the ledger. Only then does it issue a session, and it issues it to the caller who made the proof — nothing is stored that another caller could reuse. A provider sign-in opens a session on the provider's confirmation of your e-mail instead; it never involves your key.
+A sign-in with a passkey or with the 24 words is a challenge-response proof. The passkey unlocks the root and does not sign. The server issues a random one-time challenge; your device signs it with the signing key derived from that root; the server checks the signature and, decisively, that the public key is the one your identity published on the ledger. Only then does it issue a session, and it issues it to the caller who made the proof — nothing is stored that another caller could reuse. A provider sign-in opens a session on the provider's confirmation of your e-mail instead; it never involves your key.
 
 ### 2.4. Performance Optimizations
 
