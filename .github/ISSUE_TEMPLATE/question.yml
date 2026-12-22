@@ -1,0 +1,19 @@
+name: Question
+description: A question about wot.id or its documentation.
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This page is public: please do not post recovery words, passwords, your identity (DID), e-mail addresses or other personal data.
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: What you were doing or reading when the question came up.

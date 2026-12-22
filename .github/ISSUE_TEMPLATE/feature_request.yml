@@ -1,0 +1,31 @@
+name: Feature request
+description: A new function, or an improvement of an existing one.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the suggestion. This page is public: please do not post your identity (DID), e-mail addresses or other personal data, and blur them in screenshots.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What should wot.id be able to do, in one or two sentences.
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: Current behavior
+      description: How it is today.
+  - type: textarea
+    id: desired
+    attributes:
+      label: Desired behavior
+      description: How it should be.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why this matters
