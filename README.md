@@ -1,6 +1,6 @@
 # wot.id - own your self
 
-*As of 2026-12-21. The product version is Beta 1.2.0. wot.id is an open peer-to-peer environment where any digitally connected actor — human, machine, organization, or otherwise — can communicate, manage and exchange assets, and handle trust — in complete privacy and with quantum-safe encryption.*
+*As of 2026-12-23. The product version is Beta 1.4.0. wot.id is an open peer-to-peer environment where any digitally connected actor — human, machine, organization, or otherwise — can communicate, manage and exchange assets, and handle trust — in complete privacy and with quantum-safe encryption.*
 
 These eleven pages are the public version of wot.id's internal foundational documents. They carry the same numbers and the same titles, section for section, and each explains in general terms what its counterpart specifies in detail: how the system works, what it holds, who can see and do what, and where its limits are. Code, configuration and operating procedures stay out; nothing here is needed to understand the system or to check it against the ledger.
 
